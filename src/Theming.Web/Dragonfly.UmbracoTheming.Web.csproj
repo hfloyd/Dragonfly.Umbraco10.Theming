@@ -20,11 +20,11 @@
 		<Description>A Theming system for Umbraco 10+ [Full install for website]</Description>
 
 		<PackageProjectUrl>https://github.com/hfloyd/Dragonfly.Umbraco10.Theming</PackageProjectUrl>
-		<RepositoryType>git</RepositoryType>
+		<RepositoryType>GIT</RepositoryType>
 		<RepositoryUrl>https://github.com/hfloyd/Dragonfly.Umbraco10.Theming</RepositoryUrl>
-
-		<PackageTags>Umbraco; Umbraco-17; umbraco-marketplace</PackageTags>
 		<PackageIcon>Dragonfly-UmbracoTheming-128.png</PackageIcon>
+		<PackageTags>Umbraco; Umbraco-17; umbraco-marketplace</PackageTags>
+
 	</PropertyGroup>
 
 	<!-- Author Info + Legal-->
@@ -42,14 +42,41 @@
 	<PropertyGroup>
 		<RootNamespace>Dragonfly.UmbracoTheming</RootNamespace>
 		<AssemblyName>Dragonfly.UmbracoTheming.Web</AssemblyName>
-		<Version>17.2.0</Version>
 		<AssemblyVersion>$(Version)</AssemblyVersion>
 		<FileVersion>$(Version)</FileVersion>
-		<VersionPrefix>$(Version)</VersionPrefix>
-		<PackageReleaseNotes>Fixing static web assets issue</PackageReleaseNotes>
-		<VersionSuffix Condition="'$(Configuration)'=='Debug'">-prerelease$([System.DateTime]::UtcNow.ToString(`yyyyMMddHHmm`))</VersionSuffix>
+
+		<!-- REMINDER: When updating the MAJOR version, also update '\src\Directory.Packages.props' -->
+		<VersionPrefix>17.3.0</VersionPrefix>
+		<VersionSuffix Condition="'$(Configuration)'=='Debug'">prerelease$([System.DateTime]::UtcNow.ToString(`yyyy-MM-dd-HH-mm`))</VersionSuffix>
+		<PackageReleaseNotes>
+			Cleanup
+		</PackageReleaseNotes>
+
+		<IncludeSymbols>True</IncludeSymbols>
+		<SymbolPackageFormat>symbols.nupkg</SymbolPackageFormat>
+		<Nullable>enable</Nullable>
 	</PropertyGroup>
 
+	<!--<Import Project="..\UmbracoPackageManifest.targets" />-->
+	<Import Project="..\Custom.targets" Condition="Exists('..\Custom.targets')" />
+
+	<!-- Packages-->
+	<!--Update Versions in \src\Dragonfly\Directory.Packages.props-->
+
+	<!-- Packages-->
+	<ItemGroup>
+		<PackageReference Include="Umbraco.Cms.Core" />
+		<PackageReference Include="Umbraco.Cms.Web.Website" PrivateAssets="All" />
+		<PackageReference Include="Umbraco.Cms.Web.Common" PrivateAssets="All" />
+		<PackageReference Include="Umbraco.Cms.Api.Common" PrivateAssets="All" />
+		<PackageReference Include="Umbraco.Cms.Api.Management" PrivateAssets="All" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Theming.Core\Dragonfly.UmbracoTheming.Core.csproj" />
+	</ItemGroup>
+
+	<!-- Include Package Items -->
 	<ItemGroup>
 		<None Include="..\..\Dragonfly-UmbracoTheming-128.png">
 			<Pack>True</Pack>
@@ -59,44 +86,14 @@
 			<Pack>True</Pack>
 			<PackagePath></PackagePath>
 		</None>
-		<None Include="..\..\.github\README.md">
-			<Pack>True</Pack>
-			<PackagePath>\</PackagePath>
-		</None>
 		<None Include="..\..\docs\README_nuget.md">
 			<Pack>True</Pack>
 			<PackagePath>\</PackagePath>
 		</None>
 	</ItemGroup>
 
-	<ItemGroup>
-		<!-- Dont include the client folder as part of packaging nuget build -->
-		<Content Remove="Client\**" />
-
-		<!-- However make the Umbraco-package.json included for dotnet pack or nuget package and visible to the solution -->
-		<None Include="Client\public\umbraco-package.json" Pack="false" />
-	</ItemGroup>
-
-	<!-- Packages-->
-	<ItemGroup>
-		<PackageReference Include="Umbraco.Cms.Core" />
-		<PackageReference Include="Umbraco.Cms.Web.Website" />
-		<PackageReference Include="Umbraco.Cms.Web.Common" />
-		<PackageReference Include="Umbraco.Cms.Api.Common" />
-		<PackageReference Include="Umbraco.Cms.Api.Management" />
-	</ItemGroup>
-
-	<ItemGroup>
-		<ProjectReference Include="..\Theming.Core\Dragonfly.UmbracoTheming.Core.csproj" />
-	</ItemGroup>
-
 	<!--Include App_Plugins, Views & targets file-->
 	<ItemGroup>
-		<Content Include="App_Plugins\Dragonfly.UmbracoTheming\**\*.*">
-			<ExcludeFromSingleFile>true</ExcludeFromSingleFile>
-			<CopyToPublishDirectory>Always</CopyToPublishDirectory>
-			<Pack>True</Pack>
-		</Content>
 
 		<Content Include="wwwroot\**\*.*">
 			<ExcludeFromSingleFile>true</ExcludeFromSingleFile>
@@ -129,15 +126,19 @@
 		<None Remove="Directory.Packages.props" />
 	</ItemGroup>
 
-
 	<ItemGroup>
-		<Folder Include="App_Plugins\Dragonfly.UmbracoTheming\BackOffice\Icons\" />
+		<!-- Dont include the client folder as part of packaging nuget build -->
+		<Compile Remove="App_Plugins\**" />
+		<Content Remove="Client\**" />
+		<EmbeddedResource Remove="App_Plugins\**" />
+		<None Remove="App_Plugins\**" />
+
+		<!-- However make the Umbraco-package.json included for dotnet pack or nuget package and visible to the solution -->
+		<!--<None Include="Client\public\umbraco-package.json" Pack="false" />-->
 	</ItemGroup>
 
 
 
+	<!-- Included/Excluded Files -->
 
-	<Import Project="..\Custom.targets" />
-
-	<!-- Excluded Files -->
 </Project>
