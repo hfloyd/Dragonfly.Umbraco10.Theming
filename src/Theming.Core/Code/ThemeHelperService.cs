@@ -592,6 +592,7 @@ public class ThemeHelperService
 		{
 			XmlSerializer serializer = new XmlSerializer(typeof(ThemeConfig));
 
+			Directory.CreateDirectory(Path.GetDirectoryName(path)!);
 			using (StreamWriter file = new StreamWriter(path))
 			{
 				serializer.Serialize(file, DefaultThemeConfig);
@@ -600,8 +601,7 @@ public class ThemeHelperService
 	}
 	private string GetThemeConfigFilePath(string SiteThemeName)
 	{
-		var themeRoot = GetThemePath(SiteThemeName).EnsureEndsWith('/');
-		var configPath = $"{themeRoot}Theme.config";
+		var configPath = $"{GetAllThemesStaticFilesRoot()}{SiteThemeName}/Theme.config";
 		return MapThemePath(configPath, Theming.ThemeFileType.StaticFiles);
 	}
 
