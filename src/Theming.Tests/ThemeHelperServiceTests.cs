@@ -72,6 +72,16 @@ public sealed class ThemeHelperServiceTests : IDisposable
 		Assert.Equal("/css/other.css", service.GetThemedCssFile("Blue", "other"));
 	}
 
+	[Theory]
+	[InlineData("Themes")]
+	[InlineData("/Themes")]
+	[InlineData("/Themes/")]
+	public void CssOverride_HasOneLeadingSlash_HoweverTheFolderIsConfigured(string themesRootFolderName)
+	{
+		var service = Service(("ThemesRootFolderName", themesRootFolderName));
+		Assert.Equal("/Themes/~CssOverrides/a.css", service.GetCssOverridePath("a"));
+	}
+
 	[Fact]
 	public void PartialConfig_KeepsTheOtherDefaults()
 	{
