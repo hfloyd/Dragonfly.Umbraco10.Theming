@@ -46,7 +46,10 @@
 		<VersionPrefix>17.4.0</VersionPrefix>
 		<VersionSuffix Condition="'$(Configuration)'=='Debug'">prerelease$([System.DateTime]::UtcNow.ToString(`yyyy-MM-dd-HH-mm`))</VersionSuffix>
 		<PackageReleaseNotes>
-			Cleanup
+- New Html.ThemedPartialAsync, recommended over Html.ThemedPartial for partials that use await. Any themed partial wrapped around such a partial has to switch too.
+- Fixed: HasUmbracoFormsThemeFile did not find the Umbraco Forms files in a theme.
+- Fixed: GetCssOverridePath always returns a path with one leading slash. If your views add their own slash before it, remove that slash. The theme and CSS override pickers also accept slashes in ThemesRootFolderName.
+- Fixed: Theme.config is always read from, and created in, wwwroot/[Themes folder]/[theme]. A stray wwwroot/Theme.config from an earlier version is not used and can be deleted.
 		</PackageReleaseNotes>
 
 		<IncludeSymbols>True</IncludeSymbols>
