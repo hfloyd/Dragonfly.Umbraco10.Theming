@@ -31,7 +31,7 @@ namespace Dragonfly.UmbracoTheming.Controllers
                 ? _hostEnvironment.WebRootPath
                 : _hostEnvironment.ContentRootPath;
 
-            var themesPath = Path.Combine(basePath, _themingConfig.ThemesRootFolderName);
+            var themesPath = Path.Combine(basePath, _themingConfig.ThemesRootFolderName.Trim('/'));
 
             if (!Directory.Exists(themesPath))
                 return [];
@@ -50,7 +50,7 @@ namespace Dragonfly.UmbracoTheming.Controllers
             // CSS overrides are always static files in wwwroot, regardless of ThemeViewsAreInWwwRoot
             var overridesPath = Path.Combine(
                 _hostEnvironment.WebRootPath,
-                _themingConfig.ThemesRootFolderName,
+                _themingConfig.ThemesRootFolderName.Trim('/'),
                 "~CssOverrides");
 
             if (!Directory.Exists(overridesPath))

@@ -1,4 +1,5 @@
 using Dragonfly.UmbracoTheming;
+using Dragonfly.UmbracoTheming.Controllers;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.FileProviders;
@@ -70,6 +71,33 @@ public sealed class ThemeHelperServiceTests : IDisposable
 
 		Assert.Equal("/Themes/Blue/Assets/css/site.css", service.GetThemedCssFile("Blue", "site"));
 		Assert.Equal("/css/other.css", service.GetThemedCssFile("Blue", "other"));
+	}
+
+	[Theory]
+	[InlineData("Themes")]
+	[InlineData("/Themes")]
+	[InlineData("/Themes/")]
+	public void CssOverride_HasOneLeadingSlash_HoweverTheFolderIsConfigured(string themesRootFolderName)
+	{
+		var service = Service(("ThemesRootFolderName", themesRootFolderName));
+		Assert.Equal("/Themes/~CssOverrides/a.css", service.GetCssOverridePath("a"));
+	}
+
+	[Theory]
+	[InlineData("Themes")]
+	[InlineData("/Themes")]
+	[InlineData("/Themes/")]
+	public void Pickers_ListOptions_HoweverTheFolderIsConfigured(string themesRootFolderName)
+	{
+		AddFile("Themes/Blue/Views/Home.cshtml");
+		AddFile("wwwroot/Themes/~CssOverrides/a.css");
+		var config = new ConfigurationBuilder()
+			.AddInMemoryCollection([new("DragonflyTheming:ThemesRootFolderName", themesRootFolderName)])
+			.Build();
+		var controller = new DragonflyThemingApiController(new FakeHost(_site), config);
+
+		Assert.Equal(["Blue"], controller.GetThemes());
+		Assert.Equal(["a.css"], controller.GetCssOverrides());
 	}
 
 	[Fact]
