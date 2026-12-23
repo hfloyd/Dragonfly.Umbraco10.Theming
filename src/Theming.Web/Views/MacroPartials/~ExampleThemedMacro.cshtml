@@ -21,4 +21,4 @@
     vdd.Add("MacroParams", Model.MacroParameters);
 }
 
-@Html.ThemedPartial(ThemeHelper, thisTheme, "Macro_BlogPosts_Latest", thisModel, vdd)
+@await Html.ThemedPartialAsync(ThemeHelper, thisTheme, "Macro_BlogPosts_Latest", thisModel, vdd)

@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 namespace Theming.Tests;
 
 /// <summary>Theme lookup and fallback, against a throwaway site folder on disk. No running Umbraco needed.</summary>
-public sealed class ThemeHelperServiceTests : IDisposable
+public sealed partial class ThemeHelperServiceTests : IDisposable
 {
 	private readonly string _site = Directory.CreateTempSubdirectory("theming-tests-").FullName;
 
