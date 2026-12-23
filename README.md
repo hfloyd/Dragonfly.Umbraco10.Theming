@@ -165,6 +165,16 @@ Any css file in the "Themes/~CssOverrides" folder will be available in the CSS P
 
 The Views folder in your Theme is where all customized View files should go. Just like in the main Umbraco-provided Views folder, you can have a "Partials" subfolder, etc. When a page is routed to its View, the Theme folder will be checked first, and if a matching file is not found there, it will default to the file in the primary Views folder (so make sure **all** your templates do have a file in the primary Views folder - even if it is blank).
 
+#### Themed Partials ####
+
+To render a partial from the current theme (or from `/Views/Partials/` if the theme doesn't have it), use:
+
+	@await Html.ThemedPartialAsync(ThemeHelper, thisTheme, "_Header", Model)
+
+The older `@Html.ThemedPartial(...)` still works, but it holds the thread until the partial has finished. On a busy site this can use up the available threads if the partial awaits anything. `ThemedPartialAsync` is available from version 13.0.0.
+
+You can switch one call at a time, starting with partials that use `await`. If such a partial is inside other themed partials, change those calls too, because an outer `ThemedPartial` still holds the thread. Umbraco macros hold it as well, so a partial inside a macro gains nothing from switching, and neither do partials that don't await anything. Avoid `.Result` and `.Wait()` inside partials: they hold the thread whichever helper you use.
+
 ### Assets ###
 
 You can organize your assets folder however you like, but keep in mind that certain ThemeHelper functions rely upon knowing where the CSS and JS files are located. If you can standardize across all your themes, and make sure the AppSettings reflects your folder structure, that would be best. The config values represent the path once inside the 'Themes/MY_THEME/Assets/' folder:

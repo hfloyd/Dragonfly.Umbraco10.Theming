@@ -74,13 +74,13 @@
 
 	<div class="page">
 		<div class="wrap">
-			@Html.ThemedPartial(ThemeHelper, thisTheme, "_Header", Model)
+			@await Html.ThemedPartialAsync(ThemeHelper, thisTheme, "_Header", Model)
 
 			@RenderBody() @*CHILD TEMPLATE BODY HERE*@
 
 		</div>
 
-	@Html.ThemedPartial(ThemeHelper,thisTheme, "_Footer", Model)
+	@await Html.ThemedPartialAsync(ThemeHelper,thisTheme, "_Footer", Model)
 		
 	</div>
 
