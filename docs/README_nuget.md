@@ -13,11 +13,12 @@ Install the correct package/version for your Umbraco installation.
 
 | Umbraco Version | Package / Version                                                                |
 | --------------- | -------------------------------------------------------------------------------- |
+| v 18            | This package - v. 18.x                                                           |
 | v 17            | This package - v. 17.x                                                           |
 | v 16            | not supported                                                                    |
 | v 15            | not supported                                                                    |
 | v 14            | not supported                                                                    |
-| v 13            | This package - v. 1.2.x                                                          |
+| v 13            | This package - v. 13.x                                                           |
 | v 12            | untested - try v. 1.2.x                                                          |
 | v 11            | untested - try v. 1.2.x                                                          |
 | v 10            | This package - v. 1.2.x                                                          |
