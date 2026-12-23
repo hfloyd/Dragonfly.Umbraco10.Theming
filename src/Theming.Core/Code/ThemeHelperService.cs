@@ -2,6 +2,7 @@
 
 using System;
 using System.IO;
+using System.Threading.Tasks;
 using System.Xml.Serialization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Html;
@@ -706,7 +707,7 @@ public static class ThemingExtensions
 	#region HTML Helpers
 
 	/// <summary>
-	/// Renders a partial view in the current theme
+	/// Renders a partial view in the current theme. Holds the thread until the partial has finished: if the partial awaits anything, use ThemedPartialAsync.
 	/// </summary>
 	/// <param name="html"></param>
 	/// <param name="SiteThemeName"></param>
@@ -732,7 +733,7 @@ public static class ThemingExtensions
 	}
 
 	/// <summary>
-	/// Renders a partial view in the current theme
+	/// Renders a partial view in the current theme. Holds the thread until the partial has finished: if the partial awaits anything, use ThemedPartialAsync.
 	/// </summary>
 	/// <param name="html"></param>
 	/// <param name="SiteThemeName"></param>
@@ -759,6 +760,40 @@ public static class ThemingExtensions
 		//    return new HtmlString($"<span class=\"theme-error-msg\">Error rendering partial view '{PartialName}' - {ex.Message}</span>");
 		//}
 
+	}
+
+	/// <summary>
+	/// Renders a partial view in the current theme, without blocking the thread while the partial waits for something.
+	/// <example>In a View:
+	/// <code>@await Html.ThemedPartialAsync(ThemeHelper, thisTheme, "_Header", Model)</code>
+	/// </example>
+	/// </summary>
+	/// <param name="html"></param>
+	/// <param name="ThemeHelper"></param>
+	/// <param name="SiteThemeName"></param>
+	/// <param name="PartialName"></param>
+	/// <param name="ViewModel"></param>
+	/// <param name="ViewData"></param>
+	/// <returns></returns>
+	public static Task<IHtmlContent> ThemedPartialAsync(this IHtmlHelper html, ThemeHelperService ThemeHelper, string SiteThemeName, string PartialName, object? ViewModel, ViewDataDictionary? ViewData = null)
+	{
+		var path = ThemeHelper.GetFinalThemePath(SiteThemeName, Theming.PathType.PartialView, PartialName);
+		return html.PartialAsync(path, ViewModel, ViewData);
+	}
+
+	/// <summary>
+	/// Renders a partial view in the current theme, using the current view's model, without blocking the thread while the partial waits for something.
+	/// </summary>
+	/// <param name="html"></param>
+	/// <param name="ThemeHelper"></param>
+	/// <param name="SiteThemeName"></param>
+	/// <param name="PartialName"></param>
+	/// <param name="ViewData"></param>
+	/// <returns></returns>
+	public static Task<IHtmlContent> ThemedPartialAsync(this IHtmlHelper html, ThemeHelperService ThemeHelper, string SiteThemeName, string PartialName, ViewDataDictionary? ViewData = null)
+	{
+		var path = ThemeHelper.GetFinalThemePath(SiteThemeName, Theming.PathType.PartialView, PartialName);
+		return html.PartialAsync(path, html.ViewData.Model, ViewData ?? html.ViewData);
 	}
 
 	#endregion

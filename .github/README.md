@@ -201,6 +201,18 @@ You don't have to create customized View files for every separate Content Type, 
 
 and it will use the `_Master.cshtml` file from the Theme folder, while using the rest of the page layout from this primary View file.
 
+#### Themed Partials
+
+To render a partial from the current theme (or from `/Views/Partials/` if the theme doesn't have it), use:
+
+```html
+@await Html.ThemedPartialAsync(ThemeHelper, thisTheme, "_Header", Model)
+```
+
+The older `@Html.ThemedPartial(...)` still works, but it holds the thread until the partial has finished. On a busy site this can use up the available threads if the partial awaits anything. `ThemedPartialAsync` is available from version 17.4.0.
+
+You can switch one call at a time, starting with partials that use `await`. If such a partial is inside other themed partials, change those calls too, because an outer `ThemedPartial` still holds the thread. Partials that don't await anything gain nothing from switching. Avoid `.Result` and `.Wait()` inside partials: they hold the thread whichever helper you use.
+
 ### Assets
 
 You can organize your assets folder however you like, but keep in mind that certain ThemeHelper functions rely upon knowing where the CSS and JS files are located. If you can standardize across all your themes, and make sure the AppSettings reflects your folder structure, that would be best. The config values represent the path once inside the 'Themes/MY_THEME/Assets/' folder:
