@@ -42,11 +42,9 @@
 	<PropertyGroup>
 		<RootNamespace>Dragonfly.UmbracoTheming</RootNamespace>
 		<AssemblyName>Dragonfly.UmbracoTheming.Web</AssemblyName>
-		<AssemblyVersion>$(Version)</AssemblyVersion>
-		<FileVersion>$(Version)</FileVersion>
 
 		<!-- REMINDER: When updating the MAJOR version, also update '\src\Directory.Packages.props' -->
-		<VersionPrefix>17.3.0</VersionPrefix>
+		<VersionPrefix>17.4.0</VersionPrefix>
 		<VersionSuffix Condition="'$(Configuration)'=='Debug'">prerelease$([System.DateTime]::UtcNow.ToString(`yyyy-MM-dd-HH-mm`))</VersionSuffix>
 		<PackageReleaseNotes>
 			Cleanup

@@ -1,9 +1,9 @@
 # Dragonfly Umbraco 10+ Theming
 
-[![Downloads](https://img.shields.io/nuget/dt/Dragonfly.Umbraco10.Theming.Web?color=FF5F49)](https://www.nuget.org/packages/Dragonfly.Umbraco10.Theming/)
-[![NuGet](https://img.shields.io/nuget/vpre/Dragonfly.Umbraco10.Theming.Web)](https://www.nuget.org/packages/Dragonfly.Umbraco10.Theming)
-[![GitHub license](https://img.shields.io/github/license/hfloyd/Dragonfly.Umbraco10.Theming)](https://github.com/hfloyd/Dragonfly.Umbraco10.Theming/blob/main/LICENSE)
-[![GitHub Repo](https://img.shields.io/badge/GitHub-Code-yellow)](https://github.com/hfloyd/Dragonfly.Umbraco10.Theming/blob/main/LICENSE)
+[![Downloads](https://img.shields.io/nuget/dt/Dragonfly.Umbraco10.Theming.Web?color=FF5F49)](https://www.nuget.org/packages/Dragonfly.Umbraco10.Theming.Web/)
+[![NuGet](https://img.shields.io/nuget/vpre/Dragonfly.Umbraco10.Theming.Web)](https://www.nuget.org/packages/Dragonfly.Umbraco10.Theming.Web)
+[![GitHub license](https://img.shields.io/github/license/hfloyd/Dragonfly.Umbraco10.Theming)](https://github.com/hfloyd/Dragonfly.Umbraco10.Theming/blob/current/v17/LICENSE.md)
+[![GitHub Repo](https://img.shields.io/badge/GitHub-Code-yellow)](https://github.com/hfloyd/Dragonfly.Umbraco10.Theming)
 
  A theming system for Umbraco created by [Heather Floyd](https://www.HeatherFloyd.com).
 
@@ -236,7 +236,7 @@ If you are updating an Umbraco site which was previously using Dragonfly Theming
 
 ### Changes from v10 Version (1.2.x) to v17 Version (17.x)
 
-The main thing is that Smidge is no longer included by default in Umbraco Core, so the Smidge example code has been removed from the example CSHTML files. Macro and Umbraco Grid examples have also been removed. You can always see the old examples on the [v13 branch of GitHub](https://github.com/hfloyd/Dragonfly.Umbraco10.Theming/tree/v13/src/Theming.Web/Themes/~CopyForNewTheme/Views)
+The main thing is that Smidge is no longer included by default in Umbraco Core, so the Smidge example code has been removed from the example CSHTML files. Macro and Umbraco Grid examples have also been removed. You can always see the old examples on the [v13 branch of GitHub](https://github.com/hfloyd/Dragonfly.Umbraco10.Theming/tree/current/v13/src/Theming.Web/Themes/~CopyForNewTheme/Views)
 
 ### Changes from v7/v8 Version to v10-13 Version
 

@@ -4,3 +4,6 @@
 *.ogv binary
 *.mp4 binary
 *.webm binary
+
+# Umbraco writes these with LF on every run. Without this, Git on Windows lists them as changed.
+src/UmbracoTheming.TestSite/umbraco/models/*.generated.cs text eol=lf

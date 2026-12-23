@@ -178,14 +178,14 @@ You can get either the current theme's file, or the default, if none exists in t
 
 Originally conceived and described for Umbraco v. 7 in 2016. I then created a proper Umbraco package for it for v. 8. I later ported it to .Net Core and Umbraco v. 10-13.
 
-## Current Goals
+## Umbraco Source for Reference
 
-Porting this to Umbraco v. 17. The back-office portions — the two Angular.js property editors (`ThemePicker` and `CssOverridePicker`) — need to be completely rewritten as Lit/TypeScript web components using the new Umbraco backoffice extension system (Vite + `umbraco-package.json` manifest).
-
-Local copies of Umbraco source for reference:
+Local copies of the Umbraco source, for reading specific implementations:
 
 - **Umbraco 17 CMS**: `C:\Users\Heather\WEBS\Code Projects\Umbraco-CMS\`
 - **Umbraco UI Kit**: `C:\Users\Heather\WEBS\Code Projects\Umbraco.UI\`
+
+For backoffice extension patterns, use the `Umbraco-CMS-Backoffice-Skills` Claude plugin first.
 
 ## How the Theming System Works
 
@@ -247,7 +247,7 @@ src/
 │   ├── Client/                 # Vite/TypeScript project for Umbraco 17 backoffice extensions
 │   │   └── src/
 │   │       ├── api/            # Auto-generated OpenAPI TypeScript client
-│   │       ├── dashboards/     # Custom dashboard element + manifest
+│   │       ├── property-editors/  # ThemePicker and CssOverridePicker elements + manifest
 │   │       └── entrypoints/    # Extension entry point + manifest
 │   ├── Composers/              # DragonflyThemingApiComposer (Swagger/OpenAPI setup)
 │   ├── Controllers/            # Backoffice API controllers
@@ -257,6 +257,7 @@ src/
 │   ├── build/                  # Packed as buildTransitive targets: copies Scaffolding folders into the site when missing
 │   └── wwwroot/
 │       └── App_Plugins/        # Built backoffice extension (the only static web assets)
+├── Theming.Tests/              # xUnit tests: contents of both packages, theme lookup and fallback
 └── UmbracoTheming.TestSite/    # Functional test/demo Umbraco 17 installation
 ```
 
@@ -274,28 +275,34 @@ npm run generate-client  # Regenerate TypeScript API client from OpenAPI spec
 
 ```
 dotnet build         # Standard build
-dotnet run           # Run the TestSite (from UmbracoTheming.TestSite/)
+dotnet run           # Run the TestSite (from UmbracoTheming.TestSite/; see its README to create the database)
+dotnet test --project src/Theming.Tests/Theming.Tests.csproj   # Run the tests (from the repo root)
 ```
 
 **NuGet Packaging**:
 
 ```
-dotnet pack --configuration Release
+dotnet pack --configuration Debug
 ```
 
-The `Custom.targets` MSBuild file automatically copies the `.nupkg` to `LocalNuGetPackages/` and pushes to nuget.org on Release builds.
+Local builds never publish. `Custom.targets` only copies the `.nupkg` files to `LocalNuGetPackages/` (skipped in CI). Publishing to nuget.org happens only in `.github/workflows/release.yml`, when Heather pushes a version tag; see `RELEASING.md`.
 
-## Migration Notes (Angular.js → Umbraco 17 Backoffice)
+## Branches and Versions
 
-The old property editors are preserved (but excluded from compilation) in `Theming.Core/Code/PropertyEditors-old/` for reference.
+- Each maintained Umbraco major has a `current/vNN` branch. Pull requests go into the branch they belong to, from a `claude/<topic>` branch.
+- The package major version matches the Umbraco major version. `Theming.Core` and `Theming.Web` always have the same version.
+- The git tag is the published version, without a `v` prefix. `VersionPrefix` in the two `.csproj` files only affects local builds.
+- A fix needed on several majors is made on one branch and cherry-picked to the others.
 
-**What needs to be built for v17:**
+## Definition of Done
 
-- `ThemePicker` as a Lit/TypeScript `UmbPropertyEditorUiElement` — reads available theme folders, presents as a selectable list
-- `CssOverridePicker` as a Lit/TypeScript `UmbPropertyEditorUiElement` — reads CSS files from `~CssOverrides/`, presents as a selectable list
-- Both need a corresponding backoffice API endpoint (in `Theming.Web/Controllers/`) to return the available options, since the frontend cannot read the file system directly
-- Register both property editor UIs via `umbraco-package.json` manifest
+A change is done when:
 
-**Patterns to follow**: Use the `Umbraco-CMS-Backoffice-Skills` Claude plugin (installed) for correct Umbraco 17 backoffice extension patterns — invoke the relevant skill before writing any backoffice UI code. The existing `Theming.Web/Client/src/dashboards/` code shows the established pattern for this project.
+- `dotnet test --project src/Theming.Tests/Theming.Tests.csproj` passes. This also builds and packs both packages.
+- If anything under `Theming.Web/Client/` changed, `npm run build` was run and the `Theming.Web/wwwroot/` output is committed.
+- A bug fix comes with a test that failed before the fix, where the code can be tested without a running Umbraco.
+- `PackageReleaseNotes` in both package `.csproj` files describe user-visible changes.
 
-The local Umbraco source (`C:\Users\Heather\WEBS\Code Projects\Umbraco-CMS\`) and UI Kit (`C:\Users\Heather\WEBS\Code Projects\Umbraco.UI\`) are available for **reference** (reading specific implementations) but are not the primary guide for patterns.
+## Releases: Do Not
+
+Releases are Heather's decision. Agents may prepare branches, release notes and pull requests, but must never create or push git tags, create GitHub Releases, or push packages to NuGet. See `RELEASING.md`.

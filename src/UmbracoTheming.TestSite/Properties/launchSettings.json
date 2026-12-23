@@ -14,7 +14,7 @@
       "launchUrl": "umbraco",
       "launchBrowser": true,
       "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Local"
+        "ASPNETCORE_ENVIRONMENT": "Development"
       }
     },
     "Umbraco.Web.UI": {
@@ -23,9 +23,9 @@
       "launchUrl": "umbraco",
       "launchBrowser": true,
       "applicationUrl": "https://localhost:44394;http://localhost:7110",
-      "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Local"
-      }
+			"environmentVariables": {
+				"ASPNETCORE_ENVIRONMENT": "Development"
+			}
     }
   }
 }

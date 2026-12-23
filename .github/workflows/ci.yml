@@ -1,0 +1,68 @@
+name: CI
+
+# Builds both packages, the backoffice client and the tests on every push to a current/vNN version
+# branch, and on every pull request into them. Nothing here publishes anything.
+# The "Protect current" ruleset requires a check named build-and-test, so keep the job name.
+
+on:
+  push:
+    branches: ['current/**']
+  pull_request:
+    branches: ['current/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: src/Theming.Web/Client/package-lock.json
+
+      - name: Build backoffice client
+        working-directory: src/Theming.Web/Client
+        run: |
+          npm ci
+          npm run build
+
+      - name: Check committed client bundle is up to date
+        # The built JS in src/Theming.Web/wwwroot is committed. If Client/src changed without a rebuild,
+        # the package would ship old JS. Source maps are ignored: they embed line endings, which differ
+        # between Windows and Linux checkouts.
+        run: |
+          changes=$(git status --porcelain -- src/Theming.Web/wwwroot ':(exclude)*.map')
+          if [ -n "$changes" ]; then
+            echo "::error::The committed client bundle in src/Theming.Web/wwwroot is out of date. Run 'npm run build' in src/Theming.Web/Client and commit the result."
+            echo "$changes"
+            exit 1
+          fi
+
+      - name: Build and test
+        # Building the test project also packs both packages, which the package-contents tests inspect.
+        run: dotnet test --project src/Theming.Tests/Theming.Tests.csproj -c Release
+
+      - name: Upload packages
+        uses: actions/upload-artifact@v7
+        with:
+          name: nupkg
+          path: src/Theming.*/bin/Release/*.nupkg
+          if-no-files-found: error
