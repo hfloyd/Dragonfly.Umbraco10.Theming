@@ -82,6 +82,26 @@ public sealed class ThemeHelperServiceTests : IDisposable
 		Assert.Equal("Themes", service.ThemingConfigOptions().ThemesRootFolderName);
 	}
 
+	[Fact]
+	public void ThemeConfig_IsReadFromTheTheme_WhenItHasNoViewsFolder()
+	{
+		AddFile("wwwroot/Themes/Blue/Theme.config");
+		File.WriteAllText(Path.Combine(_site, "wwwroot/Themes/Blue/Theme.config"),
+			"<ThemeSettings><Author>Blue Author</Author></ThemeSettings>");
+
+		Assert.Equal("Blue Author", Service().GetThemeConfig("Blue")!.Author);
+		Assert.False(File.Exists(Path.Combine(_site, "wwwroot/Theme.config")));
+	}
+
+	[Fact]
+	public void ThemeConfig_IsCreatedInTheTheme_WhenItHasNoStaticFiles()
+	{
+		AddFile("Themes/Blue/Views/Home.cshtml");
+
+		Assert.Equal("Blue", Service().GetThemeConfig("Blue")!.ThemeName);
+		Assert.True(File.Exists(Path.Combine(_site, "wwwroot/Themes/Blue/Theme.config")));
+	}
+
 	private sealed class FakeHost(string root) : IWebHostEnvironment
 	{
 		public string ContentRootPath { get; set; } = root;
