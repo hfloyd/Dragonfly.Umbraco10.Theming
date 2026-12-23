@@ -1,14 +1,14 @@
 # TestSite
 
-Umbraco 17 site with the Starter Kit, uSync and a demo theme. It runs as `Development`, with the login from `appsettings.Development.json`.
+Umbraco 18 site with the Starter Kit, uSync and a demo theme. It runs as `Development`, with the login from `appsettings.Development.json`.
 
 ## Creating the database
 
-Each Umbraco version has its own database file, such as `umbraco/Data/Umbraco-v17.sqlite.db`. It is not in Git, so a new checkout has to create it once.
+Each Umbraco version has its own database file, such as `umbraco/Data/Umbraco-v18.sqlite.db`. It is not in Git, so a new checkout has to create it once.
 
 The Starter Kit installer fails without an error when its templates are already on disk. The site then stays on "Website is Under Maintenance". Move the templates out of the way for the first run:
 
-1. Stop the site, and delete any unfinished `umbraco/Data/Umbraco-v17.sqlite.db*` files.
+1. Stop the site, and delete any unfinished `umbraco/Data/Umbraco-v18.sqlite.db*` files.
 2. From this folder, delete the templates. Git restores them in step 4.
 
    ```powershell

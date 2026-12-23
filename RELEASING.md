@@ -11,9 +11,9 @@ Releases are the maintainer's decision. Agents (Claude or others) may prepare br
 
 ## Versioning
 
-- The package major version matches the Umbraco major version (17.x = Umbraco 17).
-- The **git tag is the version of both packages**: `17.4.0`, or `17.4.0-beta1` for a prerelease. No `v` prefix (branches already use `current/v17`).
-- `VersionPrefix` in the two package `.csproj` files only affects local builds (`17.4.0-prerelease{timestamp}` in Debug). Keep it at the version you're working towards, but the tag is what gets published.
+- The package major version matches the Umbraco major version (18.x = Umbraco 18).
+- The **git tag is the version of both packages**: `18.0.0`, or `18.0.0-beta1` for a prerelease. No `v` prefix (branches already use `current/v18`).
+- `VersionPrefix` in the two package `.csproj` files only affects local builds (`18.0.0-prerelease{timestamp}` in Debug). Keep it at the version you're working towards, but the tag is what gets published.
 
 ## Branches
 
@@ -27,7 +27,7 @@ Releases are the maintainer's decision. Agents (Claude or others) may prepare br
 2. Update `PackageReleaseNotes` (and `VersionPrefix`, to keep local builds tidy) in both `src/Theming.Core/Dragonfly.UmbracoTheming.Core.csproj` and `src/Theming.Web/Dragonfly.UmbracoTheming.Web.csproj`. Merge that.
 3. Tag the commit on the release branch and push only the tag:
    - SmartGit: Log, right-click the commit, **Add Tag**, then right-click the tag under Tags and **Push**.
-   - Command line (17.x example): `git switch current/v17`, `git pull`, `git tag 17.4.0`, then `git push origin 17.4.0`.
+   - Command line (18.x example): `git switch current/v18`, `git pull`, `git tag 18.0.0`, then `git push origin 18.0.0`.
 4. Watch the **Release Package** run under the repository's Actions tab. It:
    1. checks that the tag belongs to this version branch,
    2. builds the backoffice client and fails if the committed `src/Theming.Web/wwwroot` bundle is out of date,
@@ -38,7 +38,7 @@ Releases are the maintainer's decision. Agents (Claude or others) may prepare br
 
 ## If something fails
 
-- **Fails before "Push to NuGet":** nothing was published. Fix the problem on the release branch, then either move the tag (`git tag -d 17.4.0`, `git push origin :refs/tags/17.4.0`, re-tag, push) or use the next patch number.
+- **Fails before "Push to NuGet":** nothing was published. Fix the problem on the release branch, then either move the tag (`git tag -d 18.0.0`, `git push origin :refs/tags/18.0.0`, re-tag, push) or use the next patch number.
 - **"Push to NuGet" fails with a 403 or authentication error:** check that the trusted publishing policy on nuget.org is active, and that the `NUGET_USER` repository secret is `HFloyd`. A new policy is only temporarily active for 7 days until its first successful publish.
 - **Core was published but Web was not:** re-run the failed job. It skips the package that is already published.
 - **Fails after the NuGet push (GitHub Release step):** the packages are live. Create the GitHub Release by hand from the tag; do not re-tag.

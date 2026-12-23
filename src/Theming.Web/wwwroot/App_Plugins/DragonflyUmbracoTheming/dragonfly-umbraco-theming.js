@@ -1,21 +1,21 @@
-import { UMB_AUTH_CONTEXT as ye } from "@umbraco-cms/backoffice/auth";
-import { LitElement as G, html as T, css as Q, property as X, state as z, customElement as K } from "@umbraco-cms/backoffice/external/lit";
-import { UmbElementMixin as Y } from "@umbraco-cms/backoffice/element-api";
-import { UmbChangeEvent as Z } from "@umbraco-cms/backoffice/event";
-import { umbHttpClient as ge } from "@umbraco-cms/backoffice/http-client";
-const be = [
+import { UMB_AUTH_CONTEXT as ge } from "@umbraco-cms/backoffice/auth";
+import { LitElement as Q, html as k, css as X, property as K, state as z, customElement as Y } from "@umbraco-cms/backoffice/external/lit";
+import { UmbElementMixin as Z } from "@umbraco-cms/backoffice/element-api";
+import { UmbChangeEvent as ee } from "@umbraco-cms/backoffice/event";
+import { umbHttpClient as be } from "@umbraco-cms/backoffice/http-client";
+const ve = [
   {
     name: "Dragonfly Umbraco 10 Theming Entrypoint",
     alias: "DragonflyUmbracoTheming.Entrypoint",
     type: "backofficeEntryPoint",
-    js: () => Promise.resolve().then(() => He)
+    js: () => Promise.resolve().then(() => We)
   }
-], ve = [
+], we = [
   {
     type: "propertyEditorUi",
     alias: "DragonflyUmbracoTheming.PropertyEditorUi.ThemePicker",
     name: "Dragonfly Theme Picker",
-    element: () => Promise.resolve().then(() => Je),
+    element: () => Promise.resolve().then(() => Fe),
     elementName: "dragonfly-theme-picker",
     meta: {
       label: "Dragonfly Theme Picker",
@@ -38,121 +38,115 @@ const be = [
     }
   }
 ], nt = [
-  ...be,
-  ...ve
-], _e = {
-  bodySerializer: (t) => JSON.stringify(
-    t,
-    (e, r) => typeof r == "bigint" ? r.toString() : r
-  )
-}, we = ({
+  ...ve,
+  ...we
+], _e = (t) => ({
+  ...t,
+  ...be.getConfig()
+}), Se = {
+  bodySerializer: (t) => JSON.stringify(t, (e, r) => typeof r == "bigint" ? r.toString() : r)
+};
+function Ee({
   onRequest: t,
   onSseError: e,
   onSseEvent: r,
   responseTransformer: a,
   responseValidator: s,
-  sseDefaultRetryDelay: l,
-  sseMaxRetryAttempts: o,
-  sseMaxRetryDelay: i,
-  sseSleepFn: c,
-  url: f,
-  ...n
-}) => {
-  let u;
-  const O = c ?? ((d) => new Promise((p) => setTimeout(p, d)));
+  sseDefaultRetryDelay: c,
+  sseMaxRetryAttempts: n,
+  sseMaxRetryDelay: o,
+  sseSleepFn: i,
+  url: g,
+  ...d
+}) {
+  let l;
+  const v = i ?? ((u) => new Promise((h) => setTimeout(h, u)));
   return { stream: async function* () {
-    let d = l ?? 3e3, p = 0;
-    const S = n.signal ?? new AbortController().signal;
-    for (; !S.aborted; ) {
-      p++;
-      const P = n.headers instanceof Headers ? n.headers : new Headers(n.headers);
-      u !== void 0 && P.set("Last-Event-ID", u);
+    let u = c ?? 3e3, h = 0;
+    const b = d.signal ?? new AbortController().signal;
+    for (; !b.aborted; ) {
+      h++;
+      const P = d.headers instanceof Headers ? d.headers : new Headers(d.headers);
+      l !== void 0 && P.set("Last-Event-ID", l);
       try {
-        const C = {
+        const S = {
           redirect: "follow",
-          ...n,
-          body: n.serializedBody,
+          ...d,
+          body: d.serializedBody,
           headers: P,
-          signal: S
+          signal: b
         };
-        let g = new Request(f, C);
-        t && (g = await t(f, C));
-        const m = await (n.fetch ?? globalThis.fetch)(g);
-        if (!m.ok)
-          throw new Error(
-            `SSE failed: ${m.status} ${m.statusText}`
-          );
-        if (!m.body) throw new Error("No body in SSE response");
-        const b = m.body.pipeThrough(new TextDecoderStream()).getReader();
-        let q = "";
+        let O = new Request(g, S);
+        t && (O = await t(g, S));
+        const p = await (d.fetch ?? globalThis.fetch)(O);
+        if (!p.ok) throw new Error(`SSE failed: ${p.status} ${p.statusText}`);
+        if (!p.body) throw new Error("No body in SSE response");
+        const w = p.body.pipeThrough(new TextDecoderStream()).getReader();
+        let m = "";
         const B = () => {
           try {
-            b.cancel();
+            w.cancel();
           } catch {
           }
         };
-        S.addEventListener("abort", B);
+        b.addEventListener("abort", B);
         try {
           for (; ; ) {
-            const { done: ue, value: he } = await b.read();
-            if (ue) break;
-            q += he;
-            const W = q.split(`
+            const { done: he, value: pe } = await w.read();
+            if (he) break;
+            m += pe, m = m.replace(/\r\n?/g, `
+`);
+            const R = m.split(`
 
 `);
-            q = W.pop() ?? "";
-            for (const pe of W) {
-              const me = pe.split(`
-`), j = [];
-              let H;
-              for (const y of me)
-                if (y.startsWith("data:"))
-                  j.push(y.replace(/^data:\s*/, ""));
-                else if (y.startsWith("event:"))
-                  H = y.replace(/^event:\s*/, "");
-                else if (y.startsWith("id:"))
-                  u = y.replace(/^id:\s*/, "");
-                else if (y.startsWith("retry:")) {
-                  const M = Number.parseInt(
-                    y.replace(/^retry:\s*/, ""),
-                    10
-                  );
-                  Number.isNaN(M) || (d = M);
+            m = R.pop() ?? "";
+            for (const me of R) {
+              const ye = me.split(`
+`), x = [];
+              let W;
+              for (const _ of ye)
+                if (_.startsWith("data:"))
+                  x.push(_.replace(/^data:\s*/, ""));
+                else if (_.startsWith("event:"))
+                  W = _.replace(/^event:\s*/, "");
+                else if (_.startsWith("id:"))
+                  l = _.replace(/^id:\s*/, "");
+                else if (_.startsWith("retry:")) {
+                  const M = Number.parseInt(_.replace(/^retry:\s*/, ""), 10);
+                  Number.isNaN(M) || (u = M);
                 }
-              let E, R = !1;
-              if (j.length) {
-                const y = j.join(`
+              let T, H = !1;
+              if (x.length) {
+                const _ = x.join(`
 `);
                 try {
-                  E = JSON.parse(y), R = !0;
+                  T = JSON.parse(_), H = !0;
                 } catch {
-                  E = y;
+                  T = _;
                 }
               }
-              R && (s && await s(E), a && (E = await a(E))), r?.({
-                data: E,
-                event: H,
-                id: u,
-                retry: d
-              }), j.length && (yield E);
+              H && (s && await s(T), a && (T = await a(T))), r?.({
+                data: T,
+                event: W,
+                id: l,
+                retry: u
+              }), x.length && (yield T);
             }
           }
         } finally {
-          S.removeEventListener("abort", B), b.releaseLock();
+          b.removeEventListener("abort", B), w.releaseLock();
         }
         break;
-      } catch (C) {
-        if (e?.(C), o !== void 0 && p >= o)
+      } catch (S) {
+        if (e?.(S), n !== void 0 && h >= n)
           break;
-        const g = Math.min(
-          d * 2 ** (p - 1),
-          i ?? 3e4
-        );
-        await O(g);
+        const O = Math.min(u * 2 ** (h - 1), o ?? 3e4);
+        await v(O);
       }
     }
   }() };
-}, Se = (t) => {
+}
+const Ce = (t) => {
   switch (t) {
     case "label":
       return ".";
@@ -163,7 +157,7 @@ const be = [
     default:
       return "&";
   }
-}, Ce = (t) => {
+}, Oe = (t) => {
   switch (t) {
     case "form":
       return ",";
@@ -174,7 +168,7 @@ const be = [
     default:
       return ",";
   }
-}, Ee = (t) => {
+}, Te = (t) => {
   switch (t) {
     case "label":
       return ".";
@@ -185,7 +179,7 @@ const be = [
     default:
       return "&";
   }
-}, ee = ({
+}, te = ({
   allowReserved: t,
   explode: e,
   name: r,
@@ -193,24 +187,24 @@ const be = [
   value: s
 }) => {
   if (!e) {
-    const i = (t ? s : s.map((c) => encodeURIComponent(c))).join(Ce(a));
+    const o = (t ? s : s.map((i) => encodeURIComponent(i))).join(Oe(a));
     switch (a) {
       case "label":
-        return `.${i}`;
+        return `.${o}`;
       case "matrix":
-        return `;${r}=${i}`;
+        return `;${r}=${o}`;
       case "simple":
-        return i;
+        return o;
       default:
-        return `${r}=${i}`;
+        return `${r}=${o}`;
     }
   }
-  const l = Se(a), o = s.map((i) => a === "label" || a === "simple" ? t ? i : encodeURIComponent(i) : D({
+  const c = Ce(a), n = s.map((o) => a === "label" || a === "simple" ? t ? o : encodeURIComponent(o) : D({
     allowReserved: t,
     name: r,
-    value: i
-  })).join(l);
-  return a === "label" || a === "matrix" ? l + o : o;
+    value: o
+  })).join(c);
+  return a === "label" || a === "matrix" ? c + n : n;
 }, D = ({
   allowReserved: t,
   name: e,
@@ -223,105 +217,98 @@ const be = [
       "Deeply-nested arrays/objects aren’t supported. Provide your own `querySerializer()` to handle these."
     );
   return `${e}=${t ? r : encodeURIComponent(r)}`;
-}, te = ({
+}, re = ({
   allowReserved: t,
   explode: e,
   name: r,
   style: a,
   value: s,
-  valueOnly: l
+  valueOnly: c
 }) => {
   if (s instanceof Date)
-    return l ? s.toISOString() : `${r}=${s.toISOString()}`;
+    return c ? s.toISOString() : `${r}=${s.toISOString()}`;
   if (a !== "deepObject" && !e) {
-    let c = [];
-    Object.entries(s).forEach(([n, u]) => {
-      c = [
-        ...c,
-        n,
-        t ? u : encodeURIComponent(u)
-      ];
+    let i = [];
+    Object.entries(s).forEach(([d, l]) => {
+      i = [...i, d, t ? l : encodeURIComponent(l)];
     });
-    const f = c.join(",");
+    const g = i.join(",");
     switch (a) {
       case "form":
-        return `${r}=${f}`;
+        return `${r}=${g}`;
       case "label":
-        return `.${f}`;
+        return `.${g}`;
       case "matrix":
-        return `;${r}=${f}`;
+        return `;${r}=${g}`;
       default:
-        return f;
+        return g;
     }
   }
-  const o = Ee(a), i = Object.entries(s).map(
-    ([c, f]) => D({
+  const n = Te(a), o = Object.entries(s).map(
+    ([i, g]) => D({
       allowReserved: t,
-      name: a === "deepObject" ? `${r}[${c}]` : c,
-      value: f
+      name: a === "deepObject" ? `${r}[${i}]` : i,
+      value: g
     })
-  ).join(o);
-  return a === "label" || a === "matrix" ? o + i : i;
-}, Te = /\{[^{}]+\}/g, Oe = ({ path: t, url: e }) => {
+  ).join(n);
+  return a === "label" || a === "matrix" ? n + o : o;
+}, ke = /\{[^{}]+\}/g, Pe = ({ path: t, url: e }) => {
   let r = e;
-  const a = e.match(Te);
+  const a = e.match(ke);
   if (a)
     for (const s of a) {
-      let l = !1, o = s.substring(1, s.length - 1), i = "simple";
-      o.endsWith("*") && (l = !0, o = o.substring(0, o.length - 1)), o.startsWith(".") ? (o = o.substring(1), i = "label") : o.startsWith(";") && (o = o.substring(1), i = "matrix");
-      const c = t[o];
-      if (c == null)
+      let c = !1, n = s.substring(1, s.length - 1), o = "simple";
+      n.endsWith("*") && (c = !0, n = n.substring(0, n.length - 1)), n.startsWith(".") ? (n = n.substring(1), o = "label") : n.startsWith(";") && (n = n.substring(1), o = "matrix");
+      const i = t[n];
+      if (i == null)
         continue;
-      if (Array.isArray(c)) {
-        r = r.replace(
-          s,
-          ee({ explode: l, name: o, style: i, value: c })
-        );
+      if (Array.isArray(i)) {
+        r = r.replace(s, te({ explode: c, name: n, style: o, value: i }));
         continue;
       }
-      if (typeof c == "object") {
+      if (typeof i == "object") {
         r = r.replace(
           s,
-          te({
-            explode: l,
-            name: o,
-            style: i,
-            value: c,
+          re({
+            explode: c,
+            name: n,
+            style: o,
+            value: i,
             valueOnly: !0
           })
         );
         continue;
       }
-      if (i === "matrix") {
+      if (o === "matrix") {
         r = r.replace(
           s,
           `;${D({
-            name: o,
-            value: c
+            name: n,
+            value: i
           })}`
         );
         continue;
       }
-      const f = encodeURIComponent(
-        i === "label" ? `.${c}` : c
+      const g = encodeURIComponent(
+        o === "label" ? `.${i}` : i
       );
-      r = r.replace(s, f);
+      r = r.replace(s, g);
     }
   return r;
-}, Pe = ({
+}, xe = ({
   baseUrl: t,
   path: e,
   query: r,
   querySerializer: a,
   url: s
 }) => {
-  const l = s.startsWith("/") ? s : `/${s}`;
-  let o = (t ?? "") + l;
-  e && (o = Oe({ path: e, url: o }));
-  let i = r ? a(r) : "";
-  return i.startsWith("?") && (i = i.substring(1)), i && (o += `?${i}`), o;
+  const c = s.startsWith("/") ? s : `/${s}`;
+  let n = (t ?? "") + c;
+  e && (n = Pe({ path: e, url: n }));
+  let o = r ? a(r) : "";
+  return o.startsWith("?") && (o = o.substring(1)), o && (n += `?${o}`), n;
 };
-function ke(t) {
+function L(t) {
   const e = t.body !== void 0;
   if (e && t.bodySerializer)
     return "serializedBody" in t ? t.serializedBody !== void 0 && t.serializedBody !== "" ? t.serializedBody : null : t.body !== "" ? t.body : null;
@@ -332,47 +319,48 @@ const je = async (t, e) => {
   const r = typeof e == "function" ? await e(t) : e;
   if (r)
     return t.scheme === "bearer" ? `Bearer ${r}` : t.scheme === "basic" ? `Basic ${btoa(r)}` : r;
-}, re = ({
-  allowReserved: t,
-  array: e,
-  object: r
-} = {}) => (s) => {
-  const l = [];
-  if (s && typeof s == "object")
-    for (const o in s) {
-      const i = s[o];
-      if (i != null)
-        if (Array.isArray(i)) {
-          const c = ee({
-            allowReserved: t,
-            explode: !0,
-            name: o,
-            style: "form",
-            value: i,
-            ...e
-          });
-          c && l.push(c);
-        } else if (typeof i == "object") {
-          const c = te({
-            allowReserved: t,
-            explode: !0,
-            name: o,
-            style: "deepObject",
-            value: i,
-            ...r
-          });
-          c && l.push(c);
-        } else {
-          const c = D({
-            allowReserved: t,
-            name: o,
-            value: i
-          });
-          c && l.push(c);
-        }
+}, se = ({
+  parameters: t = {},
+  ...e
+} = {}) => (a) => {
+  const s = [];
+  if (a && typeof a == "object")
+    for (const c in a) {
+      const n = a[c];
+      if (n == null)
+        continue;
+      const o = t[c] || e;
+      if (Array.isArray(n)) {
+        const i = te({
+          allowReserved: o.allowReserved,
+          explode: !0,
+          name: c,
+          style: "form",
+          value: n,
+          ...o.array
+        });
+        i && s.push(i);
+      } else if (typeof n == "object") {
+        const i = re({
+          allowReserved: o.allowReserved,
+          explode: !0,
+          name: c,
+          style: "deepObject",
+          value: n,
+          ...o.object
+        });
+        i && s.push(i);
+      } else {
+        const i = D({
+          allowReserved: o.allowReserved,
+          name: c,
+          value: n
+        });
+        i && s.push(i);
+      }
     }
-  return l.join("&");
-}, xe = (t) => {
+  return s.join("&");
+}, $e = (t) => {
   if (!t)
     return "stream";
   const e = t.split(";")[0]?.trim();
@@ -381,65 +369,62 @@ const je = async (t, e) => {
       return "json";
     if (e === "multipart/form-data")
       return "formData";
-    if (["application/", "audio/", "image/", "video/"].some(
-      (r) => e.startsWith(r)
-    ))
+    if (["application/", "audio/", "image/", "video/"].some((r) => e.startsWith(r)))
       return "blob";
     if (e.startsWith("text/"))
       return "text";
   }
-}, $e = (t, e) => e ? !!(t.headers.has(e) || t.query?.[e] || t.headers.get("Cookie")?.includes(`${e}=`)) : !1, ze = async ({
-  security: t,
-  ...e
-}) => {
-  for (const r of t) {
-    if ($e(e, r.name))
+}, ze = (t, e) => e ? !!(t.headers.has(e) || t.query?.[e] || t.headers.get("Cookie")?.includes(`${e}=`)) : !1;
+async function De(t) {
+  for (const e of t.security ?? []) {
+    if (ze(t, e.name))
       continue;
-    const a = await je(r, e.auth);
-    if (!a)
+    const r = await je(e, t.auth);
+    if (!r)
       continue;
-    const s = r.name ?? "Authorization";
-    switch (r.in) {
+    const a = e.name ?? "Authorization";
+    switch (e.in) {
       case "query":
-        e.query || (e.query = {}), e.query[s] = a;
+        t.query || (t.query = {}), t.query[a] = r;
         break;
       case "cookie":
-        e.headers.append("Cookie", `${s}=${a}`);
+        t.headers.append("Cookie", `${a}=${r}`);
         break;
       default:
-        e.headers.set(s, a);
+        t.headers.set(a, r);
         break;
     }
   }
-}, L = (t) => Pe({
+}
+const V = (t) => xe({
   baseUrl: t.baseUrl,
   path: t.path,
   query: t.query,
-  querySerializer: typeof t.querySerializer == "function" ? t.querySerializer : re(t.querySerializer),
+  querySerializer: typeof t.querySerializer == "function" ? t.querySerializer : se(t.querySerializer),
   url: t.url
-}), V = (t, e) => {
+}), J = (t, e) => {
   const r = { ...t, ...e };
-  return r.baseUrl?.endsWith("/") && (r.baseUrl = r.baseUrl.substring(0, r.baseUrl.length - 1)), r.headers = se(t.headers, e.headers), r;
-}, De = (t) => {
+  return r.baseUrl?.endsWith("/") && (r.baseUrl = r.baseUrl.substring(0, r.baseUrl.length - 1)), r.headers = ae(t.headers, e.headers), r;
+}, Ue = (t) => {
   const e = [];
   return t.forEach((r, a) => {
     e.push([a, r]);
   }), e;
-}, se = (...t) => {
+}, ae = (...t) => {
   const e = new Headers();
   for (const r of t) {
     if (!r)
       continue;
-    const a = r instanceof Headers ? De(r) : Object.entries(r);
-    for (const [s, l] of a)
-      if (l === null)
+    const a = r instanceof Headers ? Ue(r) : Object.entries(r);
+    for (const [s, c] of a)
+      if (c === null)
         e.delete(s);
-      else if (Array.isArray(l))
-        for (const o of l)
-          e.append(s, o);
-      else l !== void 0 && e.set(
+      else if (Array.isArray(c))
+        for (const n of c)
+          e.append(s, n);
+      else c !== void 0 && e.set(
         s,
-        typeof l == "object" ? JSON.stringify(l) : l
+        typeof c == "object" ? JSON.stringify(c) : c
       );
   }
   return e;
@@ -474,7 +459,7 @@ const Ae = () => ({
   error: new I(),
   request: new I(),
   response: new I()
-}), Ue = re({
+}), qe = se({
   allowReserved: !1,
   array: {
     explode: !0,
@@ -484,215 +469,207 @@ const Ae = () => ({
     explode: !0,
     style: "deepObject"
   }
-}), qe = {
+}), Ie = {
   "Content-Type": "application/json"
-}, ae = (t = {}) => ({
-  ..._e,
-  headers: qe,
+}, ne = (t = {}) => ({
+  ...Se,
+  headers: Ie,
   parseAs: "auto",
-  querySerializer: Ue,
+  querySerializer: qe,
   ...t
-}), Ie = (t = {}) => {
-  let e = V(ae(), t);
-  const r = () => ({ ...e }), a = (f) => (e = V(e, f), r()), s = Ae(), l = async (f) => {
-    const n = {
+}), Ne = (t = {}) => {
+  let e = J(ne(), t);
+  const r = () => ({ ...e }), a = (d) => (e = J(e, d), r()), s = Ae(), c = async (d) => {
+    const l = {
       ...e,
-      ...f,
-      fetch: f.fetch ?? e.fetch ?? globalThis.fetch,
-      headers: se(e.headers, f.headers),
+      ...d,
+      fetch: d.fetch ?? e.fetch ?? globalThis.fetch,
+      headers: ae(e.headers, d.headers),
       serializedBody: void 0
     };
-    n.security && await ze({
-      ...n,
-      security: n.security
-    }), n.requestValidator && await n.requestValidator(n), n.body !== void 0 && n.bodySerializer && (n.serializedBody = n.bodySerializer(n.body)), (n.body === void 0 || n.serializedBody === "") && n.headers.delete("Content-Type");
-    const u = L(n);
-    return { opts: n, url: u };
-  }, o = async (f) => {
-    const { opts: n, url: u } = await l(f), O = {
-      redirect: "follow",
-      ...n,
-      body: ke(n)
-    };
-    let v = new Request(u, O);
-    for (const h of s.request.fns)
-      h && (v = await h(v, n));
-    const k = n.fetch;
-    let d = await k(v);
-    for (const h of s.response.fns)
-      h && (d = await h(d, v, n));
-    const p = {
-      request: v,
-      response: d
-    };
-    if (d.ok) {
-      const h = (n.parseAs === "auto" ? xe(d.headers.get("Content-Type")) : n.parseAs) ?? "json";
-      if (d.status === 204 || d.headers.get("Content-Length") === "0") {
-        let b;
-        switch (h) {
+    l.security && await De(l), l.requestValidator && await l.requestValidator(l), l.body !== void 0 && l.bodySerializer && (l.serializedBody = l.bodySerializer(l.body)), (l.body === void 0 || l.serializedBody === "") && l.headers.delete("Content-Type");
+    const v = l, y = V(v);
+    return { opts: v, url: y };
+  }, n = async (d) => {
+    const l = d.throwOnError ?? e.throwOnError, v = d.responseStyle ?? e.responseStyle;
+    let y, f;
+    try {
+      const { opts: u, url: h } = await c(d), b = {
+        redirect: "follow",
+        ...u,
+        body: L(u)
+      };
+      y = new Request(h, b);
+      for (const p of s.request.fns)
+        p && (y = await p(y, u));
+      const P = u.fetch;
+      f = await P(y);
+      for (const p of s.response.fns)
+        p && (f = await p(f, y, u));
+      const S = {
+        request: y,
+        response: f
+      };
+      if (f.ok) {
+        const p = (u.parseAs === "auto" ? $e(f.headers.get("Content-Type")) : u.parseAs) ?? "json";
+        if (f.status === 204 || f.headers.get("Content-Length") === "0") {
+          let m;
+          switch (p) {
+            case "arrayBuffer":
+            case "blob":
+            case "text":
+              m = await f[p]();
+              break;
+            case "formData":
+              m = new FormData();
+              break;
+            case "stream":
+              m = f.body;
+              break;
+            default:
+              m = {};
+              break;
+          }
+          return u.responseStyle === "data" ? m : {
+            data: m,
+            ...S
+          };
+        }
+        let w;
+        switch (p) {
           case "arrayBuffer":
           case "blob":
-          case "text":
-            b = await d[h]();
-            break;
           case "formData":
-            b = new FormData();
+          case "text":
+            w = await f[p]();
             break;
+          case "json": {
+            const m = await f.text();
+            w = m ? JSON.parse(m) : {};
+            break;
+          }
           case "stream":
-            b = d.body;
-            break;
-          default:
-            b = {};
-            break;
+            return u.responseStyle === "data" ? f.body : {
+              data: f.body,
+              ...S
+            };
         }
-        return n.responseStyle === "data" ? b : {
-          data: b,
-          ...p
+        return p === "json" && (u.responseValidator && await u.responseValidator(w), u.responseTransformer && (w = await u.responseTransformer(w))), u.responseStyle === "data" ? w : {
+          data: w,
+          ...S
         };
       }
-      let m;
-      switch (h) {
-        case "arrayBuffer":
-        case "blob":
-        case "formData":
-        case "json":
-        case "text":
-          m = await d[h]();
-          break;
-        case "stream":
-          return n.responseStyle === "data" ? d.body : {
-            data: d.body,
-            ...p
-          };
+      const O = await f.text();
+      let q;
+      try {
+        q = JSON.parse(O);
+      } catch {
       }
-      return h === "json" && (n.responseValidator && await n.responseValidator(m), n.responseTransformer && (m = await n.responseTransformer(m))), n.responseStyle === "data" ? m : {
-        data: m,
-        ...p
+      throw q ?? O;
+    } catch (u) {
+      let h = u;
+      for (const b of s.error.fns)
+        b && (h = await b(h, f, y, d));
+      if (h = h || {}, l)
+        throw h;
+      return v === "data" ? void 0 : {
+        error: h,
+        request: y,
+        response: f
       };
     }
-    const S = await d.text();
-    let P;
-    try {
-      P = JSON.parse(S);
-    } catch {
-    }
-    const C = P ?? S;
-    let g = C;
-    for (const h of s.error.fns)
-      h && (g = await h(C, d, v, n));
-    if (g = g || {}, n.throwOnError)
-      throw g;
-    return n.responseStyle === "data" ? void 0 : {
-      error: g,
-      ...p
-    };
-  }, i = (f) => (n) => o({ ...n, method: f }), c = (f) => async (n) => {
-    const { opts: u, url: O } = await l(n);
-    return we({
-      ...u,
-      body: u.body,
-      headers: u.headers,
-      method: f,
-      onRequest: async (v, k) => {
-        let d = new Request(v, k);
-        for (const p of s.request.fns)
-          p && (d = await p(d, u));
-        return d;
+  }, o = (d) => (l) => n({ ...l, method: d }), i = (d) => async (l) => {
+    const { opts: v, url: y } = await c(l);
+    return Ee({
+      ...v,
+      body: v.body,
+      method: d,
+      onRequest: async (f, u) => {
+        let h = new Request(f, u);
+        for (const b of s.request.fns)
+          b && (h = await b(h, v));
+        return h;
       },
-      url: O
+      serializedBody: L(v),
+      url: y
     });
   };
   return {
-    buildUrl: L,
-    connect: i("CONNECT"),
-    delete: i("DELETE"),
-    get: i("GET"),
+    buildUrl: (d) => V({ ...e, ...d }),
+    connect: o("CONNECT"),
+    delete: o("DELETE"),
+    get: o("GET"),
     getConfig: r,
-    head: i("HEAD"),
+    head: o("HEAD"),
     interceptors: s,
-    options: i("OPTIONS"),
-    patch: i("PATCH"),
-    post: i("POST"),
-    put: i("PUT"),
-    request: o,
+    options: o("OPTIONS"),
+    patch: o("PATCH"),
+    post: o("POST"),
+    put: o("PUT"),
+    request: n,
     setConfig: a,
     sse: {
-      connect: c("CONNECT"),
-      delete: c("DELETE"),
-      get: c("GET"),
-      head: c("HEAD"),
-      options: c("OPTIONS"),
-      patch: c("PATCH"),
-      post: c("POST"),
-      put: c("PUT"),
-      trace: c("TRACE")
+      connect: i("CONNECT"),
+      delete: i("DELETE"),
+      get: i("GET"),
+      head: i("HEAD"),
+      options: i("OPTIONS"),
+      patch: i("PATCH"),
+      post: i("POST"),
+      put: i("PUT"),
+      trace: i("TRACE")
     },
-    trace: i("TRACE")
+    trace: o("TRACE")
   };
-}, Ne = (t) => ({
-  ...t,
-  ...ge.getConfig()
-}), N = Ie(Ne(ae({
-  baseUrl: "https://localhost:44394"
-}))), Be = async (t, e) => {
-  const r = await t.getContext(ye);
+}, N = Ne(_e(ne({ baseUrl: "https://localhost:44394/" }))), Be = async (t, e) => {
+  const r = await t.getContext(ge);
   if (!r) {
     console.warn("UMB_AUTH_CONTEXT not available — extension API client will not be authenticated");
     return;
   }
   r.configureClient(N), console.log("Hello from my extension 🎉");
-}, We = (t, e) => {
+}, Re = (t, e) => {
   console.log("Goodbye from my extension 👋");
-}, He = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+}, We = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
   onInit: Be,
-  onUnload: We
+  onUnload: Re
 }, Symbol.toStringTag, { value: "Module" }));
-class ne {
+class oe {
   static getCssOverrides(e) {
     return (e?.client ?? N).get({
-      security: [
-        {
-          scheme: "bearer",
-          type: "http"
-        }
-      ],
+      security: [{ scheme: "bearer", type: "http" }],
       url: "/umbraco/dragonflytheming/api/v1/css-overrides",
       ...e
     });
   }
   static getThemes(e) {
     return (e?.client ?? N).get({
-      security: [
-        {
-          scheme: "bearer",
-          type: "http"
-        }
-      ],
+      security: [{ scheme: "bearer", type: "http" }],
       url: "/umbraco/dragonflytheming/api/v1/themes",
       ...e
     });
   }
 }
-var Re = Object.defineProperty, Me = Object.getOwnPropertyDescriptor, oe = (t) => {
+var He = Object.defineProperty, Me = Object.getOwnPropertyDescriptor, ie = (t) => {
   throw TypeError(t);
-}, A = (t, e, r, a) => {
-  for (var s = a > 1 ? void 0 : a ? Me(e, r) : e, l = t.length - 1, o; l >= 0; l--)
-    (o = t[l]) && (s = (a ? o(e, r, s) : o(s)) || s);
-  return a && s && Re(e, r, s), s;
-}, Le = (t, e, r) => e.has(t) || oe("Cannot " + r), Ve = (t, e, r) => e.has(t) ? oe("Cannot add the same private member more than once") : e instanceof WeakSet ? e.add(t) : e.set(t, r), F = (t, e, r) => (Le(t, e, "access private method"), r), x, ie, ce;
-let _ = class extends Y(G) {
+}, U = (t, e, r, a) => {
+  for (var s = a > 1 ? void 0 : a ? Me(e, r) : e, c = t.length - 1, n; c >= 0; c--)
+    (n = t[c]) && (s = (a ? n(e, r, s) : n(s)) || s);
+  return a && s && He(e, r, s), s;
+}, Le = (t, e, r) => e.has(t) || ie("Cannot " + r), Ve = (t, e, r) => e.has(t) ? ie("Cannot add the same private member more than once") : e instanceof WeakSet ? e.add(t) : e.set(t, r), F = (t, e, r) => (Le(t, e, "access private method"), r), j, ce, le;
+let E = class extends Z(Q) {
   constructor() {
-    super(...arguments), Ve(this, x), this.value = "", this._themes = [], this._loading = !0;
+    super(...arguments), Ve(this, j), this.value = "", this._themes = [], this._loading = !0;
   }
   async connectedCallback() {
-    super.connectedCallback(), await F(this, x, ie).call(this);
+    super.connectedCallback(), await F(this, j, ce).call(this);
   }
   render() {
     if (this._loading)
-      return T`<uui-loader></uui-loader>`;
+      return k`<uui-loader></uui-loader>`;
     if (this._themes.length === 0)
-      return T`
+      return k`
                 <p class="no-themes">
                     No themes found. Add a folder to the Themes directory to make it available here.
                 </p>
@@ -702,23 +679,23 @@ let _ = class extends Y(G) {
       value: e,
       selected: e === this.value
     }));
-    return T`
+    return k`
             <uui-select
                 .options=${t}
-                @change=${F(this, x, ce)}
+                @change=${F(this, j, le)}
             ></uui-select>
         `;
   }
 };
-x = /* @__PURE__ */ new WeakSet();
-ie = async function() {
-  const { data: t, error: e } = await ne.getThemes();
+j = /* @__PURE__ */ new WeakSet();
+ce = async function() {
+  const { data: t, error: e } = await oe.getThemes();
   e ? console.error("ThemePicker: failed to load themes", e) : t && (this._themes = t), this._loading = !1;
 };
-ce = function(t) {
-  this.value = t.target.value, this.dispatchEvent(new Z());
+le = function(t) {
+  this.value = t.target.value, this.dispatchEvent(new ee());
 };
-_.styles = Q`
+E.styles = X`
         :host {
             display: block;
         }
@@ -732,44 +709,44 @@ _.styles = Q`
             margin: 0;
         }
     `;
-A([
-  X({ type: String })
-], _.prototype, "value", 2);
-A([
+U([
+  K({ type: String })
+], E.prototype, "value", 2);
+U([
   z()
-], _.prototype, "_themes", 2);
-A([
+], E.prototype, "_themes", 2);
+U([
   z()
-], _.prototype, "_loading", 2);
-_ = A([
-  K("dragonfly-theme-picker")
-], _);
-const Fe = _, Je = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+], E.prototype, "_loading", 2);
+E = U([
+  Y("dragonfly-theme-picker")
+], E);
+const Je = E, Fe = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
   get DragonflyThemePickerElement() {
-    return _;
+    return E;
   },
-  default: Fe
+  default: Je
 }, Symbol.toStringTag, { value: "Module" }));
-var Ge = Object.defineProperty, Qe = Object.getOwnPropertyDescriptor, le = (t) => {
+var Ge = Object.defineProperty, Qe = Object.getOwnPropertyDescriptor, de = (t) => {
   throw TypeError(t);
-}, U = (t, e, r, a) => {
-  for (var s = a > 1 ? void 0 : a ? Qe(e, r) : e, l = t.length - 1, o; l >= 0; l--)
-    (o = t[l]) && (s = (a ? o(e, r, s) : o(s)) || s);
+}, A = (t, e, r, a) => {
+  for (var s = a > 1 ? void 0 : a ? Qe(e, r) : e, c = t.length - 1, n; c >= 0; c--)
+    (n = t[c]) && (s = (a ? n(e, r, s) : n(s)) || s);
   return a && s && Ge(e, r, s), s;
-}, Xe = (t, e, r) => e.has(t) || le("Cannot " + r), Ke = (t, e, r) => e.has(t) ? le("Cannot add the same private member more than once") : e instanceof WeakSet ? e.add(t) : e.set(t, r), J = (t, e, r) => (Xe(t, e, "access private method"), r), $, de, fe;
-let w = class extends Y(G) {
+}, Xe = (t, e, r) => e.has(t) || de("Cannot " + r), Ke = (t, e, r) => e.has(t) ? de("Cannot add the same private member more than once") : e instanceof WeakSet ? e.add(t) : e.set(t, r), G = (t, e, r) => (Xe(t, e, "access private method"), r), $, ue, fe;
+let C = class extends Z(Q) {
   constructor() {
     super(...arguments), Ke(this, $), this.value = "", this._files = [], this._loading = !0;
   }
   async connectedCallback() {
-    super.connectedCallback(), await J(this, $, de).call(this);
+    super.connectedCallback(), await G(this, $, ue).call(this);
   }
   render() {
     if (this._loading)
-      return T`<uui-loader></uui-loader>`;
+      return k`<uui-loader></uui-loader>`;
     if (this._files.length === 0)
-      return T`
+      return k`
                 <p class="no-files">
                     No CSS override files found. Add <code>.css</code> files to
                     <code>wwwroot/Themes/~CssOverrides/</code> to make them available here.
@@ -783,23 +760,23 @@ let w = class extends Y(G) {
         selected: e === this.value
       }))
     ];
-    return T`
+    return k`
             <uui-select
                 .options=${t}
-                @change=${J(this, $, fe)}
+                @change=${G(this, $, fe)}
             ></uui-select>
         `;
   }
 };
 $ = /* @__PURE__ */ new WeakSet();
-de = async function() {
-  const { data: t, error: e } = await ne.getCssOverrides();
+ue = async function() {
+  const { data: t, error: e } = await oe.getCssOverrides();
   e ? console.error("CssOverridePicker: failed to load CSS overrides", e) : t && (this._files = t), this._loading = !1;
 };
 fe = function(t) {
-  this.value = t.target.value, this.dispatchEvent(new Z());
+  this.value = t.target.value, this.dispatchEvent(new ee());
 };
-w.styles = Q`
+C.styles = X`
         :host {
             display: block;
         }
@@ -820,22 +797,22 @@ w.styles = Q`
             font-size: 0.9em;
         }
     `;
-U([
-  X({ type: String })
-], w.prototype, "value", 2);
-U([
+A([
+  K({ type: String })
+], C.prototype, "value", 2);
+A([
   z()
-], w.prototype, "_files", 2);
-U([
+], C.prototype, "_files", 2);
+A([
   z()
-], w.prototype, "_loading", 2);
-w = U([
-  K("dragonfly-css-override-picker")
-], w);
-const Ye = w, Ze = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+], C.prototype, "_loading", 2);
+C = A([
+  Y("dragonfly-css-override-picker")
+], C);
+const Ye = C, Ze = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
   get DragonflyCssOverridePickerElement() {
-    return w;
+    return C;
   },
   default: Ye
 }, Symbol.toStringTag, { value: "Module" }));

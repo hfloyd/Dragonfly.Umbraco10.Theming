@@ -15,7 +15,7 @@ public class PackageContentsTests
 
 	// The first two change per version branch.
 	private const string TargetFramework = "net10.0";
-	private const string UmbracoRange = "[17.0.0, 18.0.0)";
+	private const string UmbracoRange = "[18.0.0, 19.0.0)";
 	private const string AppPlugins = "staticwebassets/App_Plugins/DragonflyUmbracoTheming/";
 
 	private static string PackagePath(string id)
