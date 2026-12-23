@@ -354,7 +354,7 @@ public class ThemeHelperService
 		}
 		else
 		{
-			var rootThemesPath = _ConfigOptions.ThemesRootFolderName.EnsureEndsWith('/');
+			var rootThemesPath = GetAllThemesStaticFilesRoot();
 			var path = $"{rootThemesPath}~CssOverrides/{CssOverrideFileName.EnsureEndsWith(".css")}";
 			return path;
 		}
