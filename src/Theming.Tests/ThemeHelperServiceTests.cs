@@ -51,6 +51,31 @@ public sealed class ThemeHelperServiceTests : IDisposable
 	}
 
 	[Fact]
+	public void FormsThemeFile_IsFound_InTheThemesViews()
+	{
+		AddFile("Themes/Blue/Views/Partials/Forms/Themes/default/Form.cshtml");
+		AddFile("Themes/Blue/Views/Partials/Forms/Themes/default/Fieldtypes/FieldType.Text.cshtml");
+		var service = Service();
+
+		Assert.True(service.HasUmbracoFormsThemeFile("Blue", "Form.cshtml"));
+		Assert.True(service.HasUmbracoFormsThemeFile("Blue", "Fieldtypes/FieldType.Text.cshtml"));
+	}
+
+	[Fact]
+	public void FormsThemeFile_IsNotFound_WhenOnlyTheMainViewsHaveIt()
+	{
+		AddFile("Views/Partials/Forms/Themes/default/Form.cshtml");
+		Assert.False(Service().HasUmbracoFormsThemeFile("Blue", "Form.cshtml"));
+	}
+
+	[Fact]
+	public void FormsThemeFile_IsReadFromWwwroot_WhenConfigured()
+	{
+		AddFile("wwwroot/Themes/Blue/Views/Partials/Forms/Themes/default/Form.cshtml");
+		Assert.True(Service(("ThemeViewsAreInWwwRoot", "true")).HasUmbracoFormsThemeFile("Blue", "Form.cshtml"));
+	}
+
+	[Fact]
 	public void PartialView_FallsBackToTheMainPartialsFolder()
 	{
 		Assert.Equal("~/Views/Partials/_Header.cshtml", Service().GetThemePartialViewPath("Blue", "_Header"));
