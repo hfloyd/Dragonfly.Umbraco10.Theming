@@ -42,7 +42,13 @@
 		<RootNamespace>Dragonfly.UmbracoTheming</RootNamespace>
 		<AssemblyName>Dragonfly.UmbracoTheming.Core</AssemblyName>
 		<VersionPrefix>13.0.0</VersionPrefix>
-		<PackageReleaseNotes>Version number changed to match Umbraco: 13.x is for Umbraco 13. Umbraco 10-12 sites stay on 1.2.2.</PackageReleaseNotes>
+		<PackageReleaseNotes>
+- Version number changed to match Umbraco: 13.x is for Umbraco 13. Umbraco 10-12 sites stay on 1.2.2.
+- New Html.ThemedPartialAsync, recommended over Html.ThemedPartial for partials that use await. Any themed partial wrapped around such a partial has to switch too.
+- Fixed: HasUmbracoFormsThemeFile did not find the Umbraco Forms files in a theme.
+- Fixed: GetCssOverridePath always returns a path with one leading slash. If your views add their own slash before it, remove that slash.
+- Fixed: Theme.config is always read from, and created in, wwwroot/[Themes folder]/[theme]. A stray wwwroot/Theme.config from an earlier version is not used and can be deleted.
+		</PackageReleaseNotes>
 		<VersionSuffix Condition="'$(Configuration)'=='Debug'">build$([System.DateTime]::UtcNow.ToString(`yyyyMMddHHmm`))</VersionSuffix>
 		<PackageIcon>Dragonfly-UmbracoTheming-128.png</PackageIcon>
 	</PropertyGroup>
