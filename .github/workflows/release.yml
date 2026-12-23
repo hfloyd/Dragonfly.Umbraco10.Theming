@@ -1,7 +1,7 @@
 name: Release Package
 
 # Publishes Dragonfly.Umbraco10.Theming.Core and .Web to nuget.org when a version tag is pushed,
-# e.g. 17.4.0 or 17.4.0-beta1 (no "v" prefix). The tag is the version of both packages. See RELEASING.md.
+# e.g. 18.0.0 or 18.0.0-beta1 (no "v" prefix). The tag is the version of both packages. See RELEASING.md.
 # GitHub runs this file from the tagged commit, so every current/vNN branch has its own copy.
 # Publishing uses NuGet Trusted Publishing: no API key is stored. The nuget.org policy is tied to this
 # repository and this file name (release.yml), so renaming the file breaks publishing.
@@ -25,7 +25,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       VERSION: ${{ github.ref_name }}
-      UMBRACO_MAJOR: '17'   # change on each version branch
+      UMBRACO_MAJOR: '18'   # change on each version branch
 
     steps:
       - name: Checkout
