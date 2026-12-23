@@ -511,10 +511,9 @@ public class ThemeHelperService
 	/// <returns>True if file found</returns>
 	public bool HasUmbracoFormsThemeFile(string SiteThemeName, string ViewPath = "", string FormsThemeName = "default")
 	{
-		var viewFilePath = $"Views/Partials/Forms/Themes/{FormsThemeName}/{ViewPath}";
-		var themePath = GetThemeViewPath(SiteThemeName, viewFilePath);
+		var themePath = $"{GetAllThemesViewsRoot()}{SiteThemeName}/Views/Partials/Forms/Themes/{FormsThemeName}/{ViewPath}";
 
-		if (System.IO.File.Exists(MapThemePath(themePath, Theming.ThemeFileType.StaticFiles)))
+		if (System.IO.File.Exists(MapThemePath(themePath, Theming.ThemeFileType.Views)))
 		{
 			return true;
 		}
