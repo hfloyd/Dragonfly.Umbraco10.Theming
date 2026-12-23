@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <RootNamespace>Theming.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- For IWebHostEnvironment, which ThemeHelperService takes -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageReference Include="xunit.v3" Version="4.0.4" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="4.0.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Building this project also builds and packs Theming.Web and Theming.Core (GeneratePackageOnBuild),
+         so PackageContentsTests always has fresh .nupkg files to inspect. -->
+    <ProjectReference Include="..\Theming.Web\Dragonfly.UmbracoTheming.Web.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Theming.Core references this with PrivateAssets="All", so it does not reach the test output by itself.
+         Same range as the package projects. -->
+    <PackageReference Include="Umbraco.Cms.Web.Common" Version="[13.0.1,14.0.0)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+</Project>

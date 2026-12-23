@@ -1,0 +1,89 @@
+name: Release Package
+
+# Publishes Dragonfly.Umbraco10.Theming.Core and .Web to nuget.org when a version tag is pushed,
+# e.g. 13.0.0 or 13.0.0-beta1 (no "v" prefix). The tag is the version of both packages. See RELEASING.md.
+# GitHub runs this file from the tagged commit, so every current/vNN branch has its own copy.
+# Publishing uses NuGet Trusted Publishing: no API key is stored. The nuget.org policy is tied to this
+# repository and this file name (release.yml), so renaming the file breaks publishing.
+
+on:
+  push:
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+'
+      - '[0-9]+.[0-9]+.[0-9]+-*'
+
+permissions:
+  contents: write   # create the GitHub Release
+  id-token: write   # NuGet Trusted Publishing (OIDC)
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ github.ref_name }}
+      UMBRACO_MAJOR: '13'   # change on each version branch
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # full history, for the branch check below
+
+      - name: Check the tag belongs to this branch
+        run: |
+          if [[ "$VERSION" != "$UMBRACO_MAJOR".* ]]; then
+            echo "::error::Tag $VERSION is not a $UMBRACO_MAJOR.x version. Other Umbraco majors are tagged on their own current/vNN branch."
+            exit 1
+          fi
+          git fetch --no-tags origin "current/v$UMBRACO_MAJOR"
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" FETCH_HEAD; then
+            echo "::error::Tag $VERSION points to a commit that is not on current/v$UMBRACO_MAJOR."
+            exit 1
+          fi
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          # 8 runs the tests, 10 provides the test command
+          dotnet-version: |
+            8.0.x
+            10.0.x
+
+      - name: Build, pack and test
+        # -p:Version applies to both package projects. EXPECTED_PACKAGE_VERSION makes the package tests
+        # confirm that both .nupkg files carry the tag's version.
+        env:
+          EXPECTED_PACKAGE_VERSION: ${{ github.ref_name }}
+        run: dotnet test --project src/Theming.Tests/Theming.Tests.csproj -c Release -p:Version=${VERSION}
+
+      - name: NuGet login (Trusted Publishing)
+        uses: NuGet/login@v1
+        id: nuget-login
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
+      - name: Push to NuGet
+        # Core first, because Web depends on it. --skip-duplicate lets a failed run be re-run
+        # when Core was published but Web was not.
+        run: |
+          for package in Core Web; do
+            dotnet nuget push "src/Theming.$package/bin/Release/Dragonfly.Umbraco10.Theming.$package.${VERSION}.nupkg" \
+              --api-key "${{ steps.nuget-login.outputs.NUGET_API_KEY }}" \
+              --source https://api.nuget.org/v3/index.json \
+              --skip-duplicate
+          done
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          prerelease=""
+          if [[ "$VERSION" == *-* ]]; then prerelease="--prerelease"; fi
+          gh release create "$VERSION" \
+            "src/Theming.Core/bin/Release/Dragonfly.Umbraco10.Theming.Core.${VERSION}.nupkg" \
+            "src/Theming.Web/bin/Release/Dragonfly.Umbraco10.Theming.Web.${VERSION}.nupkg" \
+            --title "$VERSION" --generate-notes $prerelease

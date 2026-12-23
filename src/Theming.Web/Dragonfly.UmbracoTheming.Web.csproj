@@ -1,6 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
-		<TargetFramework>net6.0</TargetFramework>
+		<TargetFramework>net8.0</TargetFramework>
 		<MvcRazorCompileOnPublish>false</MvcRazorCompileOnPublish>
 		<ContentTargetFolders>content</ContentTargetFolders>
 		<GeneratePackageOnBuild>true</GeneratePackageOnBuild>
@@ -13,15 +13,15 @@
 	<!-- Package Description-->
 	<PropertyGroup>
 		<PackageId>Dragonfly.Umbraco10.Theming.Web</PackageId>
-		<Title>Dragonfly Umbraco 10 Theming Web</Title>
+		<Title>Dragonfly Umbraco 13 Theming Web</Title>
 		<Product>Dragonfly Umbraco Theming</Product>
-		<Description>A Theming system for Umbraco [Full install for website] (min. Umbraco 10.0)</Description>
+		<Description>A Theming system for Umbraco 13 [Full install for website]</Description>
 
 		<PackageProjectUrl>https://github.com/hfloyd/Dragonfly.Umbraco10.Theming</PackageProjectUrl>
 		<RepositoryType>GIT</RepositoryType>
 		<RepositoryUrl>https://github.com/hfloyd/Dragonfly.Umbraco10.Theming</RepositoryUrl>
 
-		<PackageTags>Umbraco; Umbraco-10; Umbraco-11; Umbraco-12; Umbraco-13; umbraco-marketplace</PackageTags>
+		<PackageTags>Umbraco; Umbraco-13; umbraco-marketplace</PackageTags>
 		
 	</PropertyGroup>
 
@@ -40,11 +40,8 @@
 	<PropertyGroup>
 		<RootNamespace>Dragonfly.UmbracoTheming</RootNamespace>
 		<AssemblyName>Dragonfly.UmbracoTheming.Web</AssemblyName>
-		<Version>1.2.2</Version>
-		<AssemblyVersion>$(Version)</AssemblyVersion>
-		<FileVersion>$(Version)</FileVersion>
-		<VersionPrefix>$(Version)</VersionPrefix>
-		<PackageReleaseNotes>Fixing Dependencies</PackageReleaseNotes>
+		<VersionPrefix>13.0.0</VersionPrefix>
+		<PackageReleaseNotes>Version number changed to match Umbraco: 13.x is for Umbraco 13. Umbraco 10-12 sites stay on 1.2.2.</PackageReleaseNotes>
 		<VersionSuffix Condition="'$(Configuration)'=='Debug'">build$([System.DateTime]::UtcNow.ToString(`yyyyMMddHHmm`))</VersionSuffix>
 		<PackageIcon>Dragonfly-UmbracoTheming-128.png</PackageIcon>
 	</PropertyGroup>
@@ -66,9 +63,9 @@
 
 	<!-- Packages-->
 	<ItemGroup>
-		<PackageReference Include="Umbraco.Cms.Core" Version="[10.0.0,13.999.999]" />
-		<PackageReference Include="Umbraco.Cms.Web.BackOffice" Version="[10.0.0,13.999.999]" PrivateAssets="All" />
-		<PackageReference Include="Umbraco.Cms.Web.Website" Version="[10.0.0,13.999.999]" PrivateAssets="All" />
+		<PackageReference Include="Umbraco.Cms.Core" Version="[13.0.1,14.0.0)" />
+		<PackageReference Include="Umbraco.Cms.Web.BackOffice" Version="[13.0.1,14.0.0)" PrivateAssets="All" />
+		<PackageReference Include="Umbraco.Cms.Web.Website" Version="[13.0.1,14.0.0)" PrivateAssets="All" />
 	</ItemGroup>
 
 	<!--Include App_Plugins, Themes, Views & targets file-->
